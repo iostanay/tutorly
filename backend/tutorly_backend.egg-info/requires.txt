@@ -1,0 +1,13 @@
+fastapi<1,>=0.142
+uvicorn[standard]<1,>=0.34
+pydantic<3,>=2.11
+pydantic-settings<3,>=2.9
+httpx<1,>=0.28
+PyJWT[crypto]<3,>=2.10
+SQLAlchemy<3,>=2.0
+psycopg[binary]<4,>=3.2
+
+[dev]
+pytest>=8
+respx>=0.22
+ruff>=0.9

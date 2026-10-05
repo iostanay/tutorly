@@ -1,0 +1,19 @@
+{
+  "name": "tutorly-e2e",
+  "version": "1.0.0",
+  "description": "Playwright harness: loads the built extension into headless Chromium (channel chromium) and runs e2e checks against a fixture youtube.com page and the real backend.",
+  "main": "index.js",
+  "scripts": {
+    "load": "node load.mjs",
+    "e2e": "node e2e.mjs",
+    "probe:build": "cd ../probe && node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.56.1"
+  },
+  "private": true,
+  "type": "module"
+}

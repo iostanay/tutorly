@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Learn Python - Full Course for Beginners [Tutorial] - YouTube</title>
+<style>body{font-family:sans-serif;background:#0f0f0f;color:#fff;margin:0;padding:12px} video{width:480px;background:#000} .hidden{display:none}</style>
+</head>
+<body>
+<!-- Fixture that mimics the youtube.com watch page DOM the extension depends on (see extension/src/lib/captions/selectors.ts). -->
+<div id="movie_player" class="html5-video-player">
+  <video class="html5-main-video" id="v" muted src="/fixture/silence.wav"></video>
+  <div class="ytp-caption-window-container"></div>
+  <button class="ytp-subtitles-button" aria-pressed="false" id="cc">CC</button>
+</div>
+<ytd-watch-metadata><h1 class="ytd-watch-metadata"><yt-formatted-string id="title-text">Learn Python - Full Course for Beginners [Tutorial]</yt-formatted-string></h1></ytd-watch-metadata>
+<button id="show-transcript">Show transcript</button>
+<button id="nav">Navigate to other video (SPA)</button>
+<button id="nav-nocaptions">Navigate to captionless video (SPA)</button>
+<ytd-engagement-panel-section-list-renderer target-id="PAmodern_transcript_view" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN" id="panel"></ytd-engagement-panel-section-list-renderer>
+<script>
+  // The <video> plays a real 60 s silent WAV served by the test harness so the native
+  // currentTime/duration/paused API behaves like the real player (seekable, playable).
+  const v = document.getElementById('v');
+  window.__fixture = { get t() { return v.currentTime; }, set t(x) { v.currentTime = x; }, play: () => v.play().catch(() => {}), pause: () => v.pause(), get playing() { return !v.paused; } };
+
+  const TRANSCRIPTS = {
+    rfscVS0vtbw: [
+      [0, "In this course, I'm going to teach you everything you need to know to get started programming in Python."],
+      [10, 'one of the most sought after for jobs. And so if you are trying to get a job'],
+      [19, 'things, then Python is for you. Honestly, more and more developers every day'],
+      [28, 'A for loop repeats a block of code for each item in a sequence.'],
+      [34, 'Use range to count: for i in range(3) prints 0, 1 and 2.'],
+      [43, 'A while loop keeps going as long as its condition is true.'],
+      [50, 'Be careful: a while loop with a condition that never becomes false runs forever.'],
+      [843, 'out, it goes down to this instruction, etc. So Python is actually going to execute the lines of'],
+    ],
+    aaaaaaaaaaa: [
+      [0, 'Second video first line.'],
+      [5, 'Second video second line.'],
+    ],
+  };
+  function renderPanel(id) {
+    const panel = document.getElementById('panel');
+    panel.innerHTML = '';
+    for (const [s, text] of TRANSCRIPTS[id] || []) {
+      const m = Math.floor(s / 60), sec = String(s % 60).padStart(2, '0');
+      const el = document.createElement('transcript-segment-view-model');
+      el.className = 'ytwTranscriptSegmentViewModelHost';
+      el.innerHTML = `<div aria-hidden="true" class="ytwTranscriptSegmentViewModelTimestamp">${m}:${sec}</div><div class="ytwTranscriptSegmentViewModelTimestampA11yLabel">x</div><span class="ytAttributedStringHost" role="text"></span>`;
+      el.querySelector('.ytAttributedStringHost').textContent = text;
+      panel.appendChild(el);
+    }
+    panel.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED');
+  }
+  document.getElementById('show-transcript').onclick = () => renderPanel(new URL(location.href).searchParams.get('v'));
+  function navigate(id, title, hasTranscript) {
+    history.pushState({}, '', `/watch?v=${id}`);
+    document.title = title + ' - YouTube';
+    document.getElementById('title-text').textContent = title;
+    const panel = document.getElementById('panel');
+    panel.innerHTML = '';
+    panel.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_HIDDEN');
+    if (!hasTranscript) panel.remove(); else if (!panel.isConnected) document.body.appendChild(panel);
+    v.currentTime = 0;
+    document.dispatchEvent(new CustomEvent('yt-navigate-start'));
+    document.dispatchEvent(new CustomEvent('yt-navigate-finish'));
+    document.dispatchEvent(new CustomEvent('yt-page-data-updated'));
+  }
+  document.getElementById('nav').onclick = () => navigate('aaaaaaaaaaa', 'Second Video', true);
+  document.getElementById('nav-nocaptions').onclick = () => navigate('bbbbbbbbbbb', 'Captionless Video', false);
+  // Live captions: toggling CC renders cue text over time.
+  let ccTimer = null;
+  document.getElementById('cc').onclick = (e) => {
+    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+    const c = document.querySelector('.ytp-caption-window-container');
+    clearInterval(ccTimer); c.innerHTML = '';
+    if (on) {
+      let i = 0;
+      ccTimer = setInterval(() => { c.innerHTML = `<span class="ytp-caption-segment">live cue ${i++} at ${Math.round(v.currentTime)}s</span>`; }, 700);
+    }
+  };
+</script>
+</body>
+</html>
