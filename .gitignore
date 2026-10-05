@@ -11,3 +11,13 @@ __pycache__/
 .pytest_cache/
 *.zip
 tools/e2e/node_modules/
+
+# build/transfer artefacts
+*.tar.gz
+*.zip
+*.egg-info/
+.fuse_hidden*
+razorpay-test.txt
+push-log.txt
+start-backend.sh
+Start LearnAcross.command
