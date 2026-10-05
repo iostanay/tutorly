@@ -2,7 +2,7 @@
 
 The authoritative schema for Supabase/Postgres lives in migrations/*.sql (with RLS). These
 models mirror it so the backend can also run against SQLite for local development and tests.
-`Base.metadata.create_all` is only used for SQLite; Postgres must be migrated with the SQL files.
+`Base.metadata.create_all` runs on every start (idempotent); the SQL files additionally add Supabase RLS.
 """
 
 from __future__ import annotations
@@ -181,7 +181,10 @@ def get_engine():
                 dbapi_conn.execute("PRAGMA journal_mode=WAL")
                 dbapi_conn.execute("PRAGMA foreign_keys=ON")
 
-            Base.metadata.create_all(_engine)
+        # Tables are created on first start for every backend (idempotent). The SQL migrations in
+        # backend/migrations add RLS policies/triggers for Supabase; a plain Postgres (e.g. Render)
+        # relies on the API's own ownership checks, which every test exercises.
+        Base.metadata.create_all(_engine)
         _SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False)
     return _engine
 
