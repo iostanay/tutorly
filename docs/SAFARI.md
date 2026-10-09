@@ -41,7 +41,7 @@ Done in the repository:
   the Credits panel then shows the balance plus "buy on the website" (`TUTORLY_CREDITS_URL` adds the
   link) and no Buy buttons. The Chrome build is unchanged.
 * **Privacy policy URL**: the backend serves `backend/app/legal/privacy.md` at `/privacy` (HTML, no
-  scripts) and `/privacy.md`; `docs/PRIVACY.md` is a symlink to that file. Use
+  scripts) and `/privacy.md`; `docs/PRIVACY.md` is a pointer to that file. Use
   `https://<backend>/privacy` in App Store Connect.
 * **App icon**: `brand/tutorly-icon-1024.png` with a macOS `brand/AppIcon.appiconset`, copied into
   the Xcode project by `Build Safari.command`; extension icons regenerated from the same master.

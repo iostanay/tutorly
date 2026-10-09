@@ -1,7 +1,7 @@
 """Public legal pages: /privacy (also /privacy.md).
 
-The privacy document is the single source of truth in `app/legal/privacy.md` (docs/PRIVACY.md is a
-symlink to it) so the text the store listing links to is exactly the one in the repository.
+The privacy document is the single source of truth in `app/legal/privacy.md` (docs/PRIVACY.md points
+to it) so the text the store listing links to is exactly the one in the repository.
 Served as plain HTML with no scripts, no cookies, no tracking.
 """
 
