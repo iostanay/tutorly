@@ -21,7 +21,7 @@ Status legend: ☑ done · ☐ to do · ⛔ blocked (needs external input)
 ## Deployment (requires authorization — nothing has been deployed)
 - ☐ Host the backend (any container host) behind HTTPS with a reverse-proxy rate limit (e.g. 60 req/min/IP) — guest quotas are a cost cap, not abuse protection
 - ☐ Point `BACKEND_ORIGIN` at it, rebuild + re-zip, re-run secret scan
-- ☐ Publish `docs/PRIVACY.md` at a public URL; add a support/contact email
+- ☐ Privacy policy URL: the backend serves it at `https://<backend>/privacy` (source `backend/app/legal/privacy.md`); add a support/contact email
 
 ## Store submission (requires authorization — not submitted)
 - ☐ Final icon + real screenshots (docs/STORE_LISTING.md)

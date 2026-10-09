@@ -32,7 +32,7 @@ describe('openPanel', () => {
     expect(hasSidePanel()).toBe(false);
     await openPanel(7);
     expect(c.windows.create).toHaveBeenCalledTimes(1);
-    const arg = c.windows.create.mock.calls[0][0] as { url: string; type: string };
+    const arg = (c.windows.create.mock.calls as unknown as [[{ url: string; type: string }]])[0][0];
     expect(arg.url).toBe('safari-web-extension://ABC/sidepanel.html?tabId=42');
     expect(arg.type).toBe('popup');
   });

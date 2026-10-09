@@ -40,6 +40,12 @@ PBX="$ROOT/safari/Tutorly/Tutorly.xcodeproj/project.pbxproj"
 sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = app\.tutorly\.Tutorly;/PRODUCT_BUNDLE_IDENTIFIER = app.tutorly.safari;/' "$PBX"
 grep -q "PRODUCT_BUNDLE_IDENTIFIER = app.tutorly.safari;" "$PBX" && echo "   bundle ids: app.tutorly.safari / app.tutorly.safari.Extension"
 
+# Real app icon (brand/AppIcon.appiconset) instead of the converter's placeholder.
+ICONSET="$ROOT/safari/Tutorly/Tutorly/Assets.xcassets/AppIcon.appiconset"
+if [ -d "$ROOT/brand/AppIcon.appiconset" ]; then
+  rm -rf "$ICONSET" && cp -R "$ROOT/brand/AppIcon.appiconset" "$ICONSET" && echo "   app icon: brand/AppIcon.appiconset"
+fi
+
 echo "-- 3/3 done."
 echo
 echo "Next (one-time, in Xcode):"

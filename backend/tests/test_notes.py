@@ -189,3 +189,10 @@ def test_es256_jwks_path(client, monkeypatch):
     wrong_aud = jwt.encode({"sub": "es-user", "aud": "anon", "exp": now + 60}, priv, algorithm="ES256", headers={"kid": "k1"})
     assert client.get("/v1/usage", headers={"Authorization": f"Bearer {wrong_aud}"}).status_code == 401
     assert pub_pem  # key material generated per test, never stored
+
+
+def test_privacy_page_is_public_html_without_scripts(client):
+    r = client.get("/privacy")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert "<h1>Tutorly privacy" in r.text and "<table>" in r.text and "<script" not in r.text
+    assert client.get("/privacy.md").text.startswith("# Tutorly privacy")

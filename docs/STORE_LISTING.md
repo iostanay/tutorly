@@ -28,7 +28,7 @@ What it does not do: it does not dub or change the video's audio, it does not do
 **Privacy disclosures (Developer Dashboard "Privacy practices"):**
 * Collects: *Website content* (the caption text you select) and *Authentication information* (email, if you create an account). Personally identifiable info: email only. No location, web history, user activity tracking, financial or health data.
 * Data use: only to provide the feature; not sold; not used for unrelated purposes; not used for creditworthiness.
-* Privacy policy URL: host `docs/PRIVACY.md` at a public URL and link it here. Required.
+* Privacy policy URL: `https://tutorly-api-z7ji.onrender.com/privacy` (served by the backend from `backend/app/legal/privacy.md`). Required.
 * Remote code: none (all code bundled; MV3 CSP).
 
 **Screenshots (1280×800 or 640×400, up to 5):** must be real captures. Planned shots after live
@@ -38,6 +38,6 @@ verification (M2 in docs/TESTING.md): (1) transcript collected with a passage se
 the only captures so far are development screenshots from the fixture-mode e2e harness and are
 not to be used in the listing.
 
-**Promo tile / icon:** the current icons are generated development placeholders; design a final 128×128 icon before submission.
+**Promo tile / icon:** `brand/tutorly-icon-1024.png` (speech bubble + play triangle on an indigo→teal gradient); the extension icons in `extension/public/icon/` and the macOS `brand/AppIcon.appiconset` are derived from it.
 
 **Single purpose statement:** Help users understand YouTube educational videos in their preferred language via caption explanation, translation, practice questions, revision cards and saved notes.

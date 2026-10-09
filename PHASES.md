@@ -220,6 +220,13 @@ Docs: `docs/QUOTAS.md` (provisional limits, units, rules), `docs/BILLING.md` (de
 * Checks: typecheck 0 errors; unit tests 60/60 (+4 panel); backend 97/97; both builds succeed.
 * Mac (2026-10-09): `Build Safari.command` → Xcode project generated; bundle-id mismatch fixed in the script; ⌘R builds and launches the Tutorly host app. **Not verified:** extension enabled in Safari + YouTube flow (docs/SAFARI.md).
 
+## Phase 11 — App Store readiness — IN_PROGRESS (2026-10-09)
+* Safari build hides in-app purchases (`__HIDE_PURCHASES__`, Credits panel shows balance + website note); Chrome unchanged. Unit tests 60/60.
+* Backend serves the privacy policy at `/privacy` (+ `/privacy.md`) from `backend/app/legal/privacy.md`; `docs/PRIVACY.md` symlinked; test added (98 backend tests).
+* Icon set: `brand/tutorly-icon-1024.png`, `brand/AppIcon.appiconset`, extension icons regenerated; `Build Safari.command` installs the appiconset into the Xcode project.
+* Name check: "Tutorly" already used by several products (see docs/SAFARI.md) — rename recommended before enrolment.
+* **Blocked on the owner:** Apple Developer Program enrolment, App Store Connect record, signing team, archive/upload, production backend config.
+
 ## Summary table
 
 | Phase | Status | Evidence | Blockers |

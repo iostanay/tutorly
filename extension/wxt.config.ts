@@ -3,15 +3,22 @@ import tailwindcss from '@tailwindcss/vite';
 
 // Backend origin is baked in at build time. Only this origin is requested as a host permission.
 const BACKEND_ORIGIN = process.env.TUTORLY_BACKEND_ORIGIN ?? 'http://localhost:8000';
+// Store-policy switch: builds distributed through the Mac App Store must not sell credits through an
+// external checkout (App Store Review Guideline 3.1.1). Safari builds hide the Buy buttons and point to
+// the website instead; set TUTORLY_HIDE_PURCHASES=0/1 to override for any browser.
+const hidePurchases = (browser: string) => (process.env.TUTORLY_HIDE_PURCHASES ? process.env.TUTORLY_HIDE_PURCHASES === '1' : browser === 'safari');
+const CREDITS_URL = process.env.TUTORLY_CREDITS_URL ?? '';
 
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   srcDir: 'src',
   outDir: 'dist',
-  vite: () => ({
+  vite: ({ browser }) => ({
     plugins: [tailwindcss()],
     define: {
       __BACKEND_ORIGIN__: JSON.stringify(BACKEND_ORIGIN),
+      __HIDE_PURCHASES__: JSON.stringify(hidePurchases(browser)),
+      __CREDITS_URL__: JSON.stringify(CREDITS_URL),
       __SUPABASE_URL__: JSON.stringify(process.env.TUTORLY_SUPABASE_URL ?? ''),
       __SUPABASE_ANON_KEY__: JSON.stringify(process.env.TUTORLY_SUPABASE_ANON_KEY ?? ''),
     },

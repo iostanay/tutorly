@@ -12,6 +12,7 @@ dependencies = [
   "PyJWT[crypto]>=2.10,<3",
   "SQLAlchemy>=2.0,<3",
   "psycopg[binary]>=3.2,<4",
+  "markdown>=3.7,<4",
 ]
 
 [project.optional-dependencies]

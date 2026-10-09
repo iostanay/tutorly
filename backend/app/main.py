@@ -18,7 +18,7 @@ from .db import get_engine
 from .deps import Providers
 from . import billing
 from .routers import billing as billing_router
-from .routers import learn, meta, notes, revision
+from .routers import learn, legal, meta, notes, revision
 
 log = logging.getLogger("tutorly")
 
@@ -104,6 +104,7 @@ def create_app() -> FastAPI:
     app.include_router(notes.router)
     app.include_router(billing_router.router)
     app.include_router(revision.router)
+    app.include_router(legal.router)
     return app
 
 

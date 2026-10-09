@@ -33,6 +33,34 @@ for web developers*; the switch resets when Safari quits), *Settings → Extensi
 grant the two sites. Open a YouTube video, click the toolbar icon, **Stuck here?** → the panel
 window opens next to Safari.
 
+## App Store submission checklist (what is done, what needs the owner's Apple account)
+
+Done in the repository:
+* **No external checkout in the Safari build** (App Store Review Guideline 3.1.1): `wxt.config.ts`
+  defines `__HIDE_PURCHASES__` = true for `-b safari` (override with `TUTORLY_HIDE_PURCHASES=0/1`);
+  the Credits panel then shows the balance plus "buy on the website" (`TUTORLY_CREDITS_URL` adds the
+  link) and no Buy buttons. The Chrome build is unchanged.
+* **Privacy policy URL**: the backend serves `backend/app/legal/privacy.md` at `/privacy` (HTML, no
+  scripts) and `/privacy.md`; `docs/PRIVACY.md` is a symlink to that file. Use
+  `https://<backend>/privacy` in App Store Connect.
+* **App icon**: `brand/tutorly-icon-1024.png` with a macOS `brand/AppIcon.appiconset`, copied into
+  the Xcode project by `Build Safari.command`; extension icons regenerated from the same master.
+* Bundle ids `app.tutorly.safari` / `app.tutorly.safari.Extension`, Swift host app, macOS only.
+
+Needs the owner (cannot be done without the Apple account):
+1. Enroll in the Apple Developer Program (developer.apple.com/programs, $99/year).
+2. App Store Connect → New App (macOS, bundle id `app.tutorly.safari`).
+3. Xcode → both targets → Signing & Capabilities → Team = the paid team.
+4. Product → Archive → Distribute App → App Store Connect → Upload.
+5. Fill the listing (`docs/STORE_LISTING.md`), real screenshots (`docs/sale/DEMO_SCRIPT.md`),
+   privacy questionnaire, Privacy Policy URL above → Submit for Review.
+6. Before that: `APP_ENV=production` on the backend (Supabase + `CORS_ALLOWED_ORIGINS` with the
+   Safari extension origin), Razorpay live keys + webhook test.
+
+**Name check (2026-10-09):** a web search for "Tutorly app" finds existing products using the name
+(tutorly.ai, Tutorly Inc. at Stanford, tutorly.sg). An App Store name clash or trademark objection
+is likely; pick a distinct name before paying for the developer account, or be ready to rename.
+
 ## Distribution
 
 * **Local / testing:** the unsigned-extension route above.
