@@ -34,6 +34,12 @@ xcrun safari-web-extension-converter "$ROOT/extension/dist/safari-mv3" \
   --bundle-identifier "app.tutorly.safari" \
   --swift --macos-only --copy-resources --no-prompt --no-open --force
 
+# The converter names the app target "<prefix>.<AppName>" but the extension "<id>.Extension";
+# Xcode refuses an embedded extension whose id is not prefixed by the app id. Align them.
+PBX="$ROOT/safari/Tutorly/Tutorly.xcodeproj/project.pbxproj"
+sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = app\.tutorly\.Tutorly;/PRODUCT_BUNDLE_IDENTIFIER = app.tutorly.safari;/' "$PBX"
+grep -q "PRODUCT_BUNDLE_IDENTIFIER = app.tutorly.safari;" "$PBX" && echo "   bundle ids: app.tutorly.safari / app.tutorly.safari.Extension"
+
 echo "-- 3/3 done."
 echo
 echo "Next (one-time, in Xcode):"

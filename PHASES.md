@@ -218,7 +218,7 @@ Docs: `docs/QUOTAS.md` (provisional limits, units, rules), `docs/BILLING.md` (de
 * Backend CORS regex accepts `safari-web-extension://<UUID>` (dev only); test extended.
 * `Build Safari.command` + `docs/SAFARI.md`: Xcode conversion (`xcrun safari-web-extension-converter`) and the enable-in-Safari steps.
 * Checks: typecheck 0 errors; unit tests 60/60 (+4 panel); backend 97/97; both builds succeed.
-* **Not verified:** nothing has run inside Safari yet (needs Xcode on the Mac). See docs/SAFARI.md "Not verified yet".
+* Mac (2026-10-09): `Build Safari.command` → Xcode project generated; bundle-id mismatch fixed in the script; ⌘R builds and launches the Tutorly host app. **Not verified:** extension enabled in Safari + YouTube flow (docs/SAFARI.md).
 
 ## Summary table
 

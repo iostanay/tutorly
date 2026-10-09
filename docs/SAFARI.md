@@ -1,4 +1,4 @@
-# Safari (macOS) build — status: BUILT, not yet run in Safari
+# Safari (macOS) build — status: BUILT, Xcode app builds and runs; extension not yet enabled in Safari
 
 Safari runs the same WebExtension code as Chrome, wrapped in a tiny native app that Xcode
 generates. Two things differ and are handled in code:
@@ -43,9 +43,17 @@ window opens next to Safari.
   The panel is 360 px wide and would work, but `windows.create` does not exist on iOS — the
   fallback already opens a tab instead. Not attempted; treat as future work.
 
+## Verified so far (2026-10-09, developer's Mac, Xcode installed)
+* `Build Safari.command` ran: `dist/safari-mv3` built, manifest check passed, converter produced
+  `safari/Tutorly/Tutorly.xcodeproj` (macOS, Swift) with the extension resources copied in.
+* First Xcode build failed: "Embedded binary's bundle identifier is not prefixed with the parent
+  app's bundle identifier" — the converter named the app `app.tutorly.Tutorly` and the extension
+  `app.tutorly.safari.Extension`. The script now rewrites the app id to `app.tutorly.safari`
+  after conversion; the second ⌘R built and launched the Tutorly host app ("Running Tutorly").
+
 ## Not verified yet
-Nothing in this document has been run inside Safari: the build and the Xcode conversion script
-exist, the unit tests pass, and the Chrome build is unchanged (`sidePanel` still present). First
+The extension has not yet been enabled inside Safari (Allow unsigned extensions → Extensions →
+Tutorly → site permissions) and nothing has been exercised on a YouTube page there. First
 real-Safari checks to record in PHASES.md: extension loads, youtube.com content script runs after
 site permission, panel window opens from the toolbar popup, **Stuck here?** returns an explanation
 from the cloud backend (CORS), Listen speaks, credits meter updates.
