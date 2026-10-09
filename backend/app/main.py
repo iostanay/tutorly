@@ -70,7 +70,8 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
-        allow_origin_regex=r"^chrome-extension://[a-p]{32}$" if settings.app_env != "production" else None,
+        # Extension pages: Chrome/Edge ids are 32 letters a–p; Safari uses safari-web-extension://<UUID>; Firefox moz-extension://<UUID>.
+        allow_origin_regex=r"^(chrome-extension://[a-p]{32}|(safari-web-extension|moz-extension)://[0-9A-Fa-f-]{36})$" if settings.app_env != "production" else None,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],

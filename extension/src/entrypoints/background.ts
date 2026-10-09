@@ -1,4 +1,5 @@
 import { buildWatchUrl, safeParse, toBackgroundSchema } from '@/lib/messages';
+import { hasSidePanel, openPanelWindow } from '@/lib/panel';
 
 /**
  * MV3 service worker. Deliberately tiny: it can be terminated at any time, so nothing
@@ -20,6 +21,11 @@ export default defineBackground(() => {
     }
     if (msg.type === 'OPEN_SIDE_PANEL') {
       const windowId = sender.tab?.windowId;
+      if (!hasSidePanel()) {
+        // Safari: no side panel API → standalone panel window bound to the sender's tab.
+        openPanelWindow(sender.tab?.id ?? null).then(() => sendResponse({ ok: true }), (e) => sendResponse({ ok: false, error: String(e) }));
+        return true;
+      }
       if (windowId !== undefined) {
         chrome.sidePanel.open({ windowId }).then(() => sendResponse({ ok: true }), (e) => sendResponse({ ok: false, error: String(e) }));
         return true;

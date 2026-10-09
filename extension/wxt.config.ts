@@ -16,17 +16,30 @@ export default defineConfig({
       __SUPABASE_ANON_KEY__: JSON.stringify(process.env.TUTORLY_SUPABASE_ANON_KEY ?? ''),
     },
   }),
-  manifest: {
+  // Safari has no side panel API: the same panel opens in a standalone window (src/lib/panel.ts),
+  // so the `sidePanel` permission and the `side_panel` manifest key are dropped for that target.
+  // Build with `npm run build:safari`, then wrap with Xcode: docs/SAFARI.md.
+  manifest: ({ browser }) => ({
     name: 'Tutorly — YouTube Learning Buddy',
     description:
       'Translate, explain and quiz yourself on YouTube educational videos in your language. Original audio is never changed.',
     version: '0.1.0',
     default_locale: 'en',
     // See PERMISSIONS.md for the reason behind each entry.
-    permissions: ['sidePanel', 'storage'],
+    permissions: browser === 'safari' ? ['storage'] : ['sidePanel', 'storage'],
     host_permissions: [`${BACKEND_ORIGIN}/*`],
     action: { default_title: 'Tutorly' },
     icons: { 16: 'icon/16.png', 32: 'icon/32.png', 48: 'icon/48.png', 128: 'icon/128.png' },
-    minimum_chrome_version: '116',
+    ...(browser === 'safari' ? {} : { minimum_chrome_version: '116' }),
+  }),
+  hooks: {
+    'build:manifestGenerated': (wxt, manifest) => {
+      if (wxt.config.browser === 'safari') {
+        delete (manifest as Record<string, unknown>).side_panel;
+        delete (manifest as Record<string, unknown>).sidebar_action;
+        // WXT adds `sidePanel` for the sidepanel entrypoint; Safari rejects unknown permissions.
+        manifest.permissions = (manifest.permissions ?? []).filter((p) => p !== 'sidePanel');
+      }
+    },
   },
 });

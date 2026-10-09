@@ -141,8 +141,12 @@ def test_account_deletion_removes_everything(client):
 def test_cors_restricted_to_configured_origins(client):
     ok = client.options("/v1/notes", headers={"Origin": "chrome-extension://abcdefghijklmnopabcdefghijklmnop", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"})
     assert ok.headers.get("access-control-allow-origin") == "chrome-extension://abcdefghijklmnopabcdefghijklmnop"
-    bad = client.options("/v1/notes", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
-    assert "access-control-allow-origin" not in bad.headers
+    # Safari web extensions run from safari-web-extension://<UUID>
+    saf = "safari-web-extension://4A3F2C10-9B8E-4D7A-A1C2-0F1E2D3C4B5A"
+    assert client.options("/v1/notes", headers={"Origin": saf, "Access-Control-Request-Method": "GET"}).headers.get("access-control-allow-origin") == saf
+    for origin in ("https://evil.example", "safari-web-extension://not-a-uuid", "chrome-extension://zzzz"):
+        bad = client.options("/v1/notes", headers={"Origin": origin, "Access-Control-Request-Method": "GET"})
+        assert "access-control-allow-origin" not in bad.headers, origin
     # CORS is not auth: a request with a permitted origin but no token is still rejected.
     assert client.get("/v1/notes", headers={"Origin": "chrome-extension://abcdefghijklmnopabcdefghijklmnop"}).status_code == 401
 

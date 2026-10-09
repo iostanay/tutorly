@@ -211,6 +211,15 @@ Docs: `docs/QUOTAS.md` (provisional limits, units, rules), `docs/BILLING.md` (de
 
 ---
 
+## Phase 10 — Safari build — BUILT, not run in Safari (2026-10-09)
+
+* `src/lib/panel.ts`: runtime detection of `chrome.sidePanel`; without it the panel opens as a standalone window `sidepanel.html?tabId=` (Safari). Popup and background use it; Chrome behaviour unchanged.
+* `wxt.config.ts`: per-browser manifest (`npm run build:safari` = `wxt build -b safari --mv3`); Safari manifest has `permissions: ["storage"]`, no `side_panel`, no `minimum_chrome_version` — verified from `dist/safari-mv3/manifest.json`. Chrome manifest still has `sidePanel` + `side_panel`.
+* Backend CORS regex accepts `safari-web-extension://<UUID>` (dev only); test extended.
+* `Build Safari.command` + `docs/SAFARI.md`: Xcode conversion (`xcrun safari-web-extension-converter`) and the enable-in-Safari steps.
+* Checks: typecheck 0 errors; unit tests 60/60 (+4 panel); backend 97/97; both builds succeed.
+* **Not verified:** nothing has run inside Safari yet (needs Xcode on the Mac). See docs/SAFARI.md "Not verified yet".
+
 ## Summary table
 
 | Phase | Status | Evidence | Blockers |

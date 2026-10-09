@@ -12,7 +12,7 @@ never changed.
 * `extension/` — Chrome Manifest V3 extension (WXT · React 19 · TypeScript · Tailwind 4)
 * `backend/` — FastAPI service (Google Cloud Translation, Gemini, Supabase Auth/Postgres)
 * `tools/` — Playwright end-to-end harness, live-page probe, secret scan
-* `docs/` — PRIVACY, TESTING (support matrix), QUOTAS, BILLING, STORE_LISTING
+* `docs/` — PRIVACY, TESTING (support matrix), QUOTAS, BILLING, STORE_LISTING, SAFARI, sale/ (sale package)
 * `ARCHITECTURE.md` · `PHASES.md` (status + evidence) · `RELEASE_CHECKLIST.md`
 
 **Status:** feature-complete and verified with labelled fixture providers, a real unpacked
@@ -64,6 +64,10 @@ npm run build                                 # → dist/chrome-mv3
 npm run typecheck && npm test                 # 56 unit tests
 npm run zip                                   # → dist/tutorly-extension-0.1.0-chrome.zip
 ```
+
+**Safari (macOS):** `npm run build:safari` → `dist/safari-mv3`, then wrap with Xcode — double-click
+`Build Safari.command` in the repo root or follow `docs/SAFARI.md`. Safari has no side panel, so the
+same panel opens in its own window bound to the YouTube tab. Not yet run in Safari.
 
 Load it in Chrome: `chrome://extensions` → enable **Developer mode** → **Load unpacked** →
 choose `extension/dist/chrome-mv3`. Pin the icon; on a YouTube video click it → **Open

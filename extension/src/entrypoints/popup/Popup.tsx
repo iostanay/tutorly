@@ -1,3 +1,4 @@
+import { openPanel } from '@/lib/panel';
 import { useApp } from '@/ui/AppContext';
 import { IconHand, IconSpark } from '@/ui/components/icons';
 import { Banner, Button, LanguageSelect } from '@/ui/components/primitives';
@@ -5,9 +6,9 @@ import { Banner, Button, LanguageSelect } from '@/ui/components/primitives';
 /** Entry popup: open the panel, quick language switch, server status. */
 export function Popup() {
   const { prefs, setPrefs, tr, health, user, languages, learning } = useApp();
-  const openPanel = async () => {
+  const open = async () => {
     const win = await chrome.windows.getCurrent();
-    if (win.id !== undefined) await chrome.sidePanel.open({ windowId: win.id });
+    await openPanel(win.id);
     window.close();
   };
   return (
@@ -23,7 +24,7 @@ export function Popup() {
           </p>
         </div>
       </header>
-      <Button variant="primary" size="lg" onClick={openPanel}>
+      <Button variant="primary" size="lg" onClick={open}>
         <IconHand size={18} /> {tr('stuck.button')}
       </Button>
       <LanguageSelect id="popup-language" label={tr('settings.learningLanguage')} value={prefs.contentLanguage} onChange={(c) => setPrefs({ contentLanguage: c })} languages={languages} />
