@@ -1,4 +1,4 @@
-# Tutorly — Architecture
+# LearnAcross / Tutorly — Architecture
 
 > Name is provisional. No trademark or domain availability has been checked or claimed.
 
@@ -7,29 +7,26 @@ viewer understand a YouTube educational video in their preferred language: trans
 caption passages, ask for a grounded explanation, save timestamped notes, build a quiz.
 The original video and its audio are never modified.
 
+```mermaid
+flowchart TD
+    Y[YouTube tab] <-->|Typed extension messages| P[React learning panel]
+    P <-->|Open panel / video navigation| W[MV3 background worker]
+    U[Toolbar popup] --> P
+    P <--> L[chrome.storage.local]
+    P -->|JSON API + bearer token| B[FastAPI backend]
+    P -->|Sign-in when configured| A[Supabase Auth]
+    B -->|JWT verification| A
+    B --> D[(PostgreSQL / local SQLite)]
+    B --> G[Gemini]
+    B --> T[Optional Google Cloud Translation]
+    B --> R[Razorpay checkout]
+    R -->|Signed webhook| B
 ```
-┌──────────────────────────── Chrome ────────────────────────────┐
-│  youtube.com/watch tab                                         │
-│   └─ content script (isolated world, narrow match)             │
-│        • video context (id, title, currentTime)                │
-│        • caption source adapters (see §2)                      │
-│        • seek-to-timestamp                                     │
-│             ▲ typed messages (runtime.sendMessage / Port)      │
-│  background service worker (MV3)                               │
-│        • message validation + routing                          │
-│        • opens side panel on action click                      │
-│        • backend API client (auth header, timeouts, abort)     │
-│             ▲                                                  │
-│  side panel (React) ── popup (React) ── chrome.storage.local   │
-└──────────────┬─────────────────────────────────────────────────┘
-               │ HTTPS (JSON, Bearer Supabase JWT or guest token)
-┌──────────────▼──────────── backend (FastAPI) ──────────────────┐
-│  /healthz  /v1/translate  /v1/explain  /v1/quiz  /v1/notes…    │
-│  auth (Supabase JWKS)  quotas + usage ledger  cache            │
-│  providers: Google Cloud Translation v2 · Gemini generateContent│
-│  PostgreSQL (Supabase) with row-level security                 │
-└────────────────────────────────────────────────────────────────┘
-```
+
+The panel owns the API client and authentication state. The background worker handles
+panel opening and video navigation; API requests do not pass through it. Chrome uses
+a side panel; Safari uses a standalone panel window. Local UI actions such as speech
+and lesson-card previews run in the extension.
 
 Paid provider credentials live only in the backend. The extension never contacts Google
 Translation or Gemini directly.
@@ -77,7 +74,7 @@ interface CaptionSource {
 interface Cue { id: string; index: number; startMs: number | null; endMs: number | null; text: string }
 ```
 
-`scope` is shown to the user verbatim in the panel ("Full transcript", "Live cues
+`scope` is represented with a readable label in the panel ("Full transcript", "Live cues
 (partial)", "Imported text (no timestamps)") and sent to the backend so prompts can say
 what was available.
 
@@ -103,7 +100,8 @@ offers paste/import and explains why.
 * **WXT** (0.21) + React 19 + TypeScript 5.9, Tailwind CSS 4.
 * Entrypoints: `background.ts`, `youtube.content.ts` (`matches: ["https://www.youtube.com/*", "https://m.youtube.com/*"]`,
   `run_at: document_idle`), `sidepanel/`, `popup/`.
-* Permissions: `sidePanel`, `storage`, `activeTab`, `scripting` is **not** requested;
+* Permissions: Chrome requests `sidePanel` and `storage`; Safari requests `storage`.
+  Neither target requests `activeTab` or `scripting`;
   host permission only for the backend origin configured at build time. See
   `extension/PERMISSIONS.md`.
 * All messages are validated with Zod on both sides (`src/lib/messages.ts`).
@@ -122,8 +120,10 @@ offers paste/import and explains why.
 * Guest flow: a server-issued, signed guest token with a tight quota.
 * Providers: Google Cloud Translation v2 (`/language/translate/v2`, API key),
   Gemini `models/{model}:generateContent` with `responseMimeType: application/json` and a
-  JSON schema. Model name from `GEMINI_MODEL` (default `gemini-3.8-flash`, verified against
-  the models page on 2026-10-05).
+  JSON schema. Model name comes from `GEMINI_MODEL`; use a model available to the
+  deployed account. The checked-in default is not a claim of current availability.
+  When the Cloud Translation key is absent, live translation uses Gemini and is
+  labelled `gemini-translate`.
 * **Fixture mode** (`PROVIDER_MODE=fixture`) returns clearly labelled canned responses
   (`[FIXTURE]` prefix + `provider: "fixture"` in the payload). In `PROVIDER_MODE=live` the
   backend refuses to start if a required key is missing — it never silently substitutes.
@@ -140,9 +140,69 @@ offers paste/import and explains why.
    cues labelled `transcript_panel / full`.
 2. User selects cues 34–37 (a passage about loops) and clicks **Explain** with content
    language = Bengali.
-3. Side panel → background → `POST /v1/explain` with the passage, up to N surrounding cues
+3. Side panel API client → `POST /v1/explain` with the passage, up to N surrounding cues
    as context, `targetLanguage: "bn"`, `scope: "full"`.
 4. Backend checks quota, calls Gemini with a system prompt that marks the transcript as
    untrusted data, validates the JSON, charges usage, returns `{translation, explanation, grounding}`.
 5. Panel shows original, Bengali translation, explanation (marked "AI-generated"), and a
    **Save note** button that stores `videoId`, `startMs` and the texts.
+
+
+## 5. Code map and API boundaries
+
+| Area | Source | Responsibility |
+|---|---|---|
+| Caption acquisition | `extension/src/lib/captions/`, `entrypoints/youtube.content.ts` | DOM adapters, parsing and video context |
+| Panel and state | `extension/src/ui/`, `entrypoints/sidepanel/` | Learning UI, hooks, cancellation and local state |
+| API and identity | `extension/src/lib/api.ts`, `auth.ts` | Fetch, response validation, Supabase and guest sessions |
+| Browser integration | `extension/src/lib/panel.ts`, `entrypoints/background.ts` | Chrome side panel / Safari window and video navigation |
+| API assembly | `backend/app/main.py`, `routers/` | Startup validation, CORS, errors and routes |
+| AI and translation | `backend/app/ai.py`, `providers/`, `deps.py` | Prompts, schemas, fixture/live provider selection |
+| Persistence | `backend/app/db.py`, `backend/migrations/` | SQLAlchemy models and PostgreSQL migrations |
+| Accounting | `backend/app/usage.py`, `billing.py` | Quotas, credit ledger, entitlements and webhooks |
+
+Paths in the first four rows are relative to `extension/src/` where shortened.
+
+| API | Purpose |
+|---|---|
+| `GET /healthz`, `POST /v1/auth/guest` | Health and guest identity |
+| `GET /v1/languages`, `GET /v1/usage` | Capabilities and account usage |
+| `POST /v1/translate`, `/v1/explain`, `/v1/practice`, `/v1/quiz` | Caption-based learning |
+| `/v1/notes`, `/v1/notes/migrate`, `/v1/notes/export` | Authenticated notes and guest-note migration/export |
+| `/v1/revision`, `/v1/quiz/attempts` | Revision cards and quiz history |
+| `GET /v1/plans`, `/v1/billing/*` | Plans, status, checkout, cancellation and webhook |
+| `DELETE /v1/account` | Account data deletion |
+| `/privacy` | Served privacy policy |
+
+FastAPI also exposes its generated API documentation at `/docs`.
+
+## 6. Storage, credits and deployment
+
+Guest notes, revision cards and preferences are kept locally; authenticated API
+operations scope cloud records to the verified identity. PostgreSQL migrations define
+profiles, notes, quiz attempts, revision cards, translation cache, usage events,
+entitlements, credit ledger and billing events. Apply `0001_init.sql`,
+`0002_revision_plans.sql` and `0003_credits.sql` in order. Startup table creation
+is useful locally, but does not replace the migrations' Supabase RLS policies.
+
+The default billing model is prepaid credits with a one-time trial; daily quotas add
+limits on usage. Usage records use request IDs to avoid duplicate charges on retries.
+Checkout creates a hosted payment URL; a verified payment webhook grants credits.
+Billing event IDs and credit ledger references support duplicate-event handling.
+The older subscription mode remains selectable through `BILLING_MODEL`.
+
+Backend secrets are loaded from environment settings, never from extension messages.
+Production startup requires live providers, configured authentication, PostgreSQL,
+a non-default guest-token secret and explicit CORS origins. The backend container
+and Compose file live in `backend/`. Extension origin and Supabase public settings
+are compiled by `extension/wxt.config.ts`, so configuration changes require a rebuild.
+Safari builds hide purchase buttons by default; see `docs/SAFARI.md` for packaging.
+
+## 7. Validation and limits
+
+Extension unit tests use Vitest; backend tests use pytest with fixture providers.
+`tools/e2e/` exercises a built extension with browser fixtures. These checks do not
+establish current live-provider availability, complete language coverage, successful
+payments, or store approval. Historical caption observations above are retained as
+implementation context; YouTube DOM behavior must be rechecked when adapters change.
+See [testing](docs/TESTING.md) and [the release checklist](RELEASE_CHECKLIST.md).

@@ -1,4 +1,10 @@
-# Tutorly — YouTube Learning Buddy (Chrome extension + backend)
+# LearnAcross / Tutorly — YouTube Learning Buddy
+
+Browser extension and FastAPI backend for learning from YouTube captions. The source
+folder is named `learnacross`; the extension, packages and existing GitHub repository
+currently use **Tutorly**.
+
+[Architecture](ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Privacy](docs/PRIVACY.md) · [Release checklist](RELEASE_CHECKLIST.md)
 
 > Name is provisional; no trademark/domain check has been done.
 
@@ -15,11 +21,33 @@ never changed.
 * `docs/` — PRIVACY, TESTING (support matrix), QUOTAS, BILLING, STORE_LISTING, SAFARI, sale/ (sale package)
 * `ARCHITECTURE.md` · `PHASES.md` (status + evidence) · `RELEASE_CHECKLIST.md`
 
-**Status:** feature-complete and verified with labelled fixture providers, a real unpacked
-extension in headless Chromium (24/24 e2e checks) and a real YouTube page. Live providers have
-been exercised with a Gemini key on the developer's Mac; cloud login and billing are **blocked
-on credentials** (see PHASES.md). The 20 learning languages are *enabled, not yet verified live*.
-Not ready for public release.
+**Status:** development source, not a production release. Fixture mode lets you explore
+the app without paid API credentials. Live AI, cloud accounts and billing require your
+own services and configuration. Earlier verification results are recorded in
+[PHASES.md](PHASES.md) and [docs/TESTING.md](docs/TESTING.md); they are historical
+evidence, not a guarantee that every provider or language works today.
+
+## Features
+
+- Explain a selected caption passage in a learning language, with examples and timestamps.
+- Translate captions, practise a question, and build quizzes from the selected material.
+- Save notes and vocabulary; revisit mistakes as revision cards.
+- Read explanations aloud with available system voices, and preview lesson cards before sharing.
+- Use local guest storage, or configure Supabase sign-in and cloud storage.
+- Build for Chrome or Safari; Safari opens the learning panel in a separate window.
+
+## Requirements
+
+Python 3.11+, Node.js and npm compatible with the extension dependencies, and
+Chrome 116+ for the Chrome build. Safari packaging additionally requires macOS and
+Xcode; see [the Safari guide](docs/SAFARI.md).
+
+Clone this repository and open its folder before following the commands below:
+
+```bash
+git clone https://github.com/iostanay/tutorly.git
+cd tutorly
+```
 
 ## 1. Backend — local run
 
@@ -27,10 +55,11 @@ Not ready for public release.
 cd backend
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"            # or: pip install -r requirements.lock.txt
-cp .env.example .env               # PROVIDER_MODE=fixture works with no keys
+cp -n .env.example .env            # preserve an existing local configuration
+# For the no-key demo, keep PROVIDER_MODE=fixture in .env
 uvicorn app.main:app --reload --port 8000
 curl localhost:8000/healthz        # {"status":"ok","providerMode":"fixture",...}
-python -m pytest -q                # 97 tests
+python -m pytest -q
 ```
 
 Fixture mode returns responses prefixed `[FIXTURE]`; the panel shows a yellow **FIXTURE** badge
@@ -45,7 +74,8 @@ granted only by the signed `payment.captured` webhook. Checkout stays disabled u
 `BILLING_PROVIDER=razorpay` and the Razorpay keys/webhook secret exist (docs/BILLING.md). The older
 monthly/yearly subscription model is still available with `BILLING_MODEL=subscription`.
 
-For accounts and cloud notes: create a Supabase project, apply `backend/migrations/0001_init.sql` and `0002_revision_plans.sql`
+For accounts and cloud notes: create a Supabase project, apply all SQL files in `backend/migrations/` in order:
+`0001_init.sql`, `0002_revision_plans.sql`, then `0003_credits.sql`
 (SQL editor or `psql`), create the `tutorly_api` role as described at the bottom of that
 file, and set `SUPABASE_URL` and `DATABASE_URL` in `.env`.
 
@@ -57,17 +87,17 @@ sandbox (no daemon); the lockfile install was verified in a clean virtualenv.
 
 ```bash
 cd extension
-npm install                                   # also runs `wxt prepare`
+npm ci                                        # also runs `wxt prepare`
 TUTORLY_BACKEND_ORIGIN=http://localhost:8000 \
 TUTORLY_SUPABASE_URL= TUTORLY_SUPABASE_ANON_KEY= \
 npm run build                                 # → dist/chrome-mv3
-npm run typecheck && npm test                 # 56 unit tests
+npm run typecheck && npm test
 npm run zip                                   # → dist/tutorly-extension-0.1.0-chrome.zip
 ```
 
 **Safari (macOS):** `npm run build:safari` → `dist/safari-mv3`, then wrap with Xcode — double-click
 `Build Safari.command` in the repo root or follow `docs/SAFARI.md`. Safari has no side panel, so the
-same panel opens in its own window bound to the YouTube tab. Not yet run in Safari.
+same panel opens in its own window bound to the YouTube tab. See the Safari guide and release checklist for recorded packaging checks and remaining manual validation.
 
 Load it in Chrome: `chrome://extensions` → enable **Developer mode** → **Load unpacked** →
 choose `extension/dist/chrome-mv3`. Pin the icon; on a YouTube video click it → **Open
@@ -139,5 +169,33 @@ evidence and blockers). Run everything with:
 cd extension && npm run typecheck && npm test && npm run build && npm run zip
 cd ../backend && . .venv/bin/activate && python -m pytest -q
 cd ../tools/e2e && npm install && node load.mjs && node e2e.mjs    # backend on :8000 (start it with QUOTA_GUEST_AI_REQUESTS=60)
-cd .. && ./tools/secret_scan.sh
+cd ../.. && ./tools/secret_scan.sh
 ```
+
+## Configuration and deployment
+
+The complete backend settings template is [backend/.env.example](backend/.env.example).
+Keep `.env`, provider keys, database passwords and payment secrets outside Git. The
+`TUTORLY_*` extension variables are build-time configuration: rebuild after changing
+them. Only the Supabase public anon key belongs in the extension; provider credentials
+and Supabase service-role keys belong on the server.
+
+For a live deployment, configure `PROVIDER_MODE=live`, a usable `GEMINI_API_KEY`,
+Supabase authentication, PostgreSQL, a random `GUEST_TOKEN_SECRET` and explicit
+`CORS_ALLOWED_ORIGINS`, then use `APP_ENV=production`. Google Cloud Translation is
+optional; Gemini handles translation when its key is absent. Select a model available
+to your account with `GEMINI_MODEL`; the checked-in default is configuration, not a
+guarantee of current provider availability.
+
+Billing defaults to disabled. Enable Razorpay only after configuring the merchant
+credentials and signed webhook; see [billing](docs/BILLING.md). For deployment and
+handover details, see [the deployment guide](docs/sale/BUYER_DEPLOY_GUIDE.md).
+
+## Limitations
+
+YouTube transcript and live-caption adapters depend on page markup and can break when
+YouTube changes it. Some videos have no accessible captions; paste text or import
+SRT/WebVTT instead. Live captions cover only cues observed while watching. AI output
+may be incorrect, and voice/language availability depends on the configured services
+and operating system. Store submission and production readiness require the manual
+checks in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
